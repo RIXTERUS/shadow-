@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shadow Duel">
+<meta name="theme-color" content="#0b0714">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Shadow Duel</title>
+<style>
+  :root { --b: clamp(76px, 20vh, 112px); --pad: clamp(120px, 34vh, 200px); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; width: 100%; background: #0b0714; overflow: hidden;
+    position: fixed; inset: 0; touch-action: manipulation; overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
+  #cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; }
+
+  #menu { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(120,45,90,.55), rgba(8,4,16,.94)); overflow: auto; }
+  .card { width: min(92vw, 400px); padding: 18px 20px; text-align: center; }
+  h1 { margin: 0 0 14px; font-size: clamp(30px, 8vh, 48px); line-height: .95; letter-spacing: 4px; font-weight: 900;
+    background: linear-gradient(#ffd89a, #ff7a3d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  button { font: inherit; font-weight: 700; font-size: 17px; color: #fff; border: 0; border-radius: 12px;
+    padding: 13px 16px; width: 100%; margin: 6px 0; background: linear-gradient(#ff8a47, #d94a28);
+    box-shadow: 0 3px 0 #7d230f; cursor: pointer; touch-action: manipulation; }
+  button.alt { background: linear-gradient(#4b4366, #2f2946); box-shadow: 0 3px 0 #17132a; }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+  .row { display: flex; gap: 8px; align-items: stretch; margin: 6px 0; }
+  .row input { flex: 1; min-width: 0; font: inherit; font-size: 22px; font-weight: 800; letter-spacing: 6px; text-align: center;
+    text-transform: uppercase; border-radius: 12px; border: 2px solid #4b4366; background: #181326; color: #fff; padding: 8px; }
+  .row button { width: auto; margin: 0; padding: 0 22px; }
+  #roomCode { font-size: 56px; font-weight: 900; letter-spacing: 10px; margin: 6px 0 10px; color: #ffd89a; }
+  #status { min-height: 20px; margin: 10px 0 0; font-size: 14px; color: #ffb28a; }
+  .hint { font-size: 12px; line-height: 1.45; color: #a69cc2; margin: 12px 0 0; text-align: left; }
+  .hint b { color: #e4dcf5; }
+  [hidden] { display: none !important; }
+
+  #ctl { display: none; }
+  body.ingame.touch #ctl { display: block; }
+  #pad { position: absolute; z-index: 10; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+    width: var(--pad); height: var(--pad); border-radius: 50%; touch-action: none;
+    background: radial-gradient(circle, rgba(255,255,255,.10), rgba(255,255,255,.04)); border: 2px solid rgba(255,255,255,.22); }
+  #pad span { position: absolute; font-size: calc(var(--pad) * .16); color: rgba(255,255,255,.5); pointer-events: none; }
+  #pad .u { left: 50%; top: 6%; transform: translateX(-50%); } #pad .d { left: 50%; bottom: 6%; transform: translateX(-50%); }
+  #pad .l { left: 7%; top: 50%; transform: translateY(-50%); } #pad .r { right: 7%; top: 50%; transform: translateY(-50%); }
+  #knob { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; margin: -19% 0 0 -19%; border-radius: 50%;
+    background: rgba(255,255,255,.28); border: 2px solid rgba(255,255,255,.5); pointer-events: none; }
+  .act { position: absolute; z-index: 10; width: var(--b); height: var(--b); border-radius: 50%; touch-action: none;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: calc(var(--b) * .2); letter-spacing: 1px;
+    color: #fff; text-shadow: 0 1px 3px #000; border: 3px solid rgba(255,255,255,.4); }
+  .act.on { filter: brightness(1.6); transform: scale(.94); }
+  #bK { right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); background: rgba(255,90,79,.45); }
+  #bP { right: calc(max(18px, env(safe-area-inset-right)) + var(--b) + 14px); bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--b) * .55);
+    background: rgba(70,210,255,.4); }
+  #quit { display: none; position: absolute; z-index: 12; top: 8px; right: 8px; width: 40px; height: 40px; margin: 0; padding: 0;
+    font-size: 18px; border-radius: 50%; background: rgba(40,30,60,.7); box-shadow: none; }
+  body.ingame #quit { display: block; }
+  #toast { position: absolute; z-index: 30; left: 50%; top: 14px; transform: translateX(-50%); background: rgba(0,0,0,.8);
+    padding: 8px 14px; border-radius: 10px; font-size: 14px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  #toast.show { opacity: 1; }
+  #rot { display: none; position: absolute; inset: 0; z-index: 40; background: #0b0714; align-items: center; justify-content: center;
+    flex-direction: column; font-size: 20px; text-align: center; padding: 30px; }
+  @media (orientation: portrait) and (pointer: coarse) { #rot { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="ctl">
+  <div id="pad"><span class="u">▲</span><span class="d">▼</span><span class="l">◀</span><span class="r">▶</span><div id="knob"></div></div>
+  <div class="act" id="bP" data-bit="16">РУКА</div>
+  <div class="act" id="bK" data-bit="32">НОГА</div>
+</div>
+<button id="quit" class="alt" aria-label="Выход">✕</button>
+<div id="toast"></div>
+
+<div id="menu">
+  <div class="card">
+    <h1>SHADOW<br>DUEL</h1>
+    <div id="mMain">
+      <button id="bHost">Создать комнату</button>
+      <div class="row"><input id="code" maxlength="4" placeholder="КОД" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bJoin">Войти</button></div>
+      <button id="bBot" class="alt">Тренировка с ботом</button>
+      <button id="bLocal" class="alt">Двое на одной клавиатуре</button>
+    </div>
+    <div id="mWait" hidden>
+      <div>Код комнаты</div>
+      <div id="roomCode">----</div>
+      <div style="font-size:14px;color:#c9bfe6">Друг вводит этот код у себя.<br>Ждём подключения…</div>
+      <button id="bCancel" class="alt" style="margin-top:14px">Отмена</button>
+    </div>
+    <p id="status"></p>
+    <p class="hint">
+      <b>Управление.</b> Крестовина слева: ◀ ▶ ходьба, ▲ прыжок, ▼ присесть. <b>Назад</b> от врага = блок (с ▼ — блок низа).<br>
+      <b>РУКА / НОГА:</b> обычный удар; <b>вперёд</b>+удар — тяжёлый; <b>вниз</b>+рука — апперкот, <b>вниз</b>+нога — подсечка; в прыжке — воздушный удар. Попал — жми следующий удар (комбо до 4 ударов).<br>
+      <b>Клавиатура:</b> WASD или стрелки, J/F/Z — рука, K/G/X — нога.
+    </p>
+  </div>
+</div>
+<div id="rot">Поверните устройство горизонтально ⟲</div>
+
+<script src="sim.js"></script>
+<script src="game.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+</body>
+</html>
